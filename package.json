@@ -1,0 +1,17 @@
+{
+  "name": "live_nse",
+  "version": "1.0.0",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "postinstall": "cp alert.icns node_modules/node-notifier/vendor/mac.noindex/terminal-notifier.app/Contents/Resources/Terminal.icns 2>/dev/null || true"
+  },
+  "author": "Tarun Rana",
+  "license": "ISC",
+  "description": "NSE Index Alert System with dashboard and scheduled notifications",
+  "dependencies": {
+    "express": "^4.21.2",
+    "node-cron": "^3.0.3",
+    "node-notifier": "^10.0.1"
+  }
+}

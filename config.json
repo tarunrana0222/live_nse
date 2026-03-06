@@ -1,0 +1,29 @@
+{
+  "indices": {
+    "NIFTY 50": {
+      "daily": 1.3,
+      "weekly": 2
+    },
+    "NIFTY BANK": {
+      "daily": 1.5,
+      "weekly": 3
+    },
+    "NIFTY IT": {
+      "daily": 1,
+      "weekly": 3
+    },
+    "NIFTY MIDCAP 150": {
+      "daily": 1.8,
+      "weekly": 2.5
+    },
+    "NIFTY SMALLCAP 250": {
+      "daily": 1.8,
+      "weekly": 2.5
+    },
+    "INDIA VIX": {
+      "daily": null,
+      "weekly": null
+    }
+  },
+  "scheduleTime": "12:30"
+}

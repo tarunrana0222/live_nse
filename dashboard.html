@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8" />
+        <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+        <title>NSE Index Alert Dashboard</title>
+        <style>
+            :root {
+                --bg: #0f1117;
+                --card: #1a1d2e;
+                --card-hover: #222640;
+                --text: #e2e8f0;
+                --text-sec: #94a3b8;
+                --text-dim: #64748b;
+                --border: #2d3148;
+                --accent: #818cf8;
+                --accent-bg: rgba(129, 140, 248, 0.1);
+                --green: #34d399;
+                --green-bg: rgba(52, 211, 153, 0.08);
+                --red: #f87171;
+                --red-bg: rgba(248, 113, 113, 0.08);
+                --orange: #fbbf24;
+                --orange-bg: rgba(251, 191, 36, 0.08);
+                --radius: 12px;
+            }
+            * {
+                margin: 0;
+                padding: 0;
+                box-sizing: border-box;
+            }
+            body {
+                font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, sans-serif;
+                background: var(--bg);
+                color: var(--text);
+                line-height: 1.6;
+                min-height: 100vh;
+            }
+            .container {
+                max-width: 1320px;
+                margin: 0 auto;
+                padding: 24px;
+            }
+
+            .header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                margin-bottom: 28px;
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            .header-left h1 {
+                font-size: 1.75rem;
+                font-weight: 700;
+                letter-spacing: -0.02em;
+            }
+            .header-left .sub {
+                color: var(--text-sec);
+                font-size: 0.88rem;
+                margin-top: 2px;
+            }
+            .header-right {
+                display: flex;
+                align-items: center;
+                gap: 10px;
+            }
+
+            .btn {
+                background: var(--accent);
+                color: #fff;
+                border: none;
+                border-radius: 8px;
+                padding: 10px 20px;
+                font-size: 0.88rem;
+                font-weight: 600;
+                cursor: pointer;
+                transition: opacity 0.2s;
+                white-space: nowrap;
+            }
+            .btn:hover {
+                opacity: 0.85;
+            }
+            .btn:disabled {
+                opacity: 0.5;
+                cursor: not-allowed;
+            }
+            .btn-sm {
+                padding: 6px 14px;
+                font-size: 0.8rem;
+            }
+            .btn-green {
+                background: var(--green);
+            }
+            .btn-red {
+                background: var(--red);
+            }
+            .btn-outline {
+                background: transparent;
+                border: 1px solid var(--border);
+                color: var(--text-sec);
+            }
+            .btn-outline:hover {
+                border-color: var(--accent);
+                color: var(--accent);
+                opacity: 1;
+            }
+
+            /* Schedule Section */
+            .config-section {
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 20px 24px;
+                margin-bottom: 24px;
+                display: flex;
+                align-items: center;
+                gap: 16px;
+                flex-wrap: wrap;
+            }
+            .config-section h2 {
+                font-size: 0.82rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: var(--text-sec);
+                margin: 0;
+            }
+            .field {
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+            }
+            .field label {
+                font-size: 0.8rem;
+                font-weight: 500;
+                color: var(--text-sec);
+            }
+            .field input[type="time"] {
+                background: var(--bg);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                color: var(--text);
+                padding: 8px 12px;
+                font-size: 0.9rem;
+                width: 140px;
+                outline: none;
+                transition: border-color 0.2s;
+            }
+            .field input[type="time"]:focus {
+                border-color: var(--accent);
+            }
+            .field .hint {
+                font-size: 0.72rem;
+                color: var(--text-dim);
+                margin-top: 2px;
+            }
+
+            /* Inline threshold inputs in table */
+            .threshold-input {
+                background: var(--bg);
+                border: 1px solid var(--border);
+                border-radius: 6px;
+                color: var(--text);
+                padding: 5px 8px;
+                font-size: 0.82rem;
+                width: 68px;
+                outline: none;
+                transition: border-color 0.2s;
+                font-variant-numeric: tabular-nums;
+                text-align: right;
+            }
+            .threshold-input:focus {
+                border-color: var(--accent);
+            }
+            .threshold-input::placeholder {
+                color: var(--text-dim);
+                font-size: 0.75rem;
+            }
+
+            /* Indices Table */
+            .table-section {
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                overflow: hidden;
+                margin-bottom: 24px;
+            }
+            .section-header {
+                display: flex;
+                align-items: center;
+                justify-content: space-between;
+                padding: 20px 24px;
+                border-bottom: 1px solid var(--border);
+                flex-wrap: wrap;
+                gap: 12px;
+            }
+            .section-header h2 {
+                font-size: 0.82rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: var(--text-sec);
+            }
+            .table-wrap {
+                overflow-x: auto;
+            }
+            table {
+                width: 100%;
+                border-collapse: collapse;
+                font-size: 0.88rem;
+            }
+            thead th {
+                padding: 12px 16px;
+                text-align: left;
+                font-size: 0.75rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: var(--text-dim);
+                border-bottom: 1px solid var(--border);
+                background: var(--card);
+                white-space: nowrap;
+            }
+            tbody tr {
+                border-bottom: 1px solid var(--border);
+                transition: background 0.15s;
+            }
+            tbody tr:hover {
+                background: var(--card-hover);
+            }
+            tbody tr.alert-row {
+                box-shadow: inset 3px 0 0 var(--orange);
+            }
+            tbody td {
+                padding: 10px 16px;
+                white-space: nowrap;
+                font-variant-numeric: tabular-nums;
+            }
+            tbody td:first-child {
+                font-weight: 600;
+            }
+            .positive {
+                color: var(--green);
+            }
+            .negative {
+                color: var(--red);
+            }
+            .alert-tag {
+                display: inline-block;
+                font-size: 0.7rem;
+                font-weight: 600;
+                padding: 2px 8px;
+                border-radius: 10px;
+                background: var(--orange-bg);
+                color: var(--orange);
+                text-transform: uppercase;
+                letter-spacing: 0.04em;
+            }
+            .remove-btn {
+                background: none;
+                border: 1px solid var(--border);
+                color: var(--text-dim);
+                border-radius: 6px;
+                padding: 4px 10px;
+                cursor: pointer;
+                font-size: 0.78rem;
+                transition: all 0.2s;
+            }
+            .remove-btn:hover {
+                border-color: var(--red);
+                color: var(--red);
+            }
+
+            /* Add Index Section */
+            .add-section {
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: var(--radius);
+                padding: 24px;
+                margin-bottom: 24px;
+            }
+            .add-section h2 {
+                font-size: 0.82rem;
+                font-weight: 600;
+                text-transform: uppercase;
+                letter-spacing: 0.06em;
+                color: var(--text-sec);
+                margin-bottom: 16px;
+            }
+            .add-row {
+                display: flex;
+                gap: 12px;
+                align-items: flex-start;
+                flex-wrap: wrap;
+            }
+            .search-wrap {
+                position: relative;
+                flex: 1;
+                min-width: 280px;
+            }
+            .search-input {
+                width: 100%;
+                background: var(--bg);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                color: var(--text);
+                padding: 10px 14px;
+                font-size: 0.9rem;
+                outline: none;
+                transition: border-color 0.2s;
+            }
+            .search-input:focus {
+                border-color: var(--accent);
+            }
+            .search-input::placeholder {
+                color: var(--text-dim);
+            }
+            .dropdown {
+                position: absolute;
+                top: 100%;
+                left: 0;
+                right: 0;
+                margin-top: 4px;
+                background: var(--card);
+                border: 1px solid var(--border);
+                border-radius: 8px;
+                max-height: 260px;
+                overflow-y: auto;
+                z-index: 100;
+                display: none;
+            }
+            .dropdown.open {
+                display: block;
+            }
+            .dropdown-item {
+                padding: 10px 14px;
+                cursor: pointer;
+                font-size: 0.88rem;
+                transition: background 0.1s;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
+            }
+            .dropdown-item:hover {
+                background: var(--card-hover);
+            }
+            .dropdown-item.selected {
+                color: var(--accent);
+            }
+            .dropdown-item.selected::after {
+                content: "\2713";
+                color: var(--green);
+                font-weight: 700;
+            }
+            .dropdown-item + .dropdown-item {
+                border-top: 1px solid var(--border);
+            }
+
+            /* Toast */
+            .toast {
+                position: fixed;
+                bottom: 24px;
+                right: 24px;
+                padding: 14px 24px;
+                border-radius: var(--radius);
+                font-size: 0.88rem;
+                font-weight: 600;
+                transform: translateY(80px);
+                opacity: 0;
+                transition: all 0.3s;
+                z-index: 999;
+                pointer-events: none;
+            }
+            .toast.show {
+                transform: translateY(0);
+                opacity: 1;
+            }
+            .toast.success {
+                background: var(--green);
+                color: #0f1117;
+            }
+            .toast.error {
+                background: var(--red);
+                color: #fff;
+            }
+
+            /* Loading */
+            .loading-overlay {
+                position: fixed;
+                inset: 0;
+                background: rgba(15, 17, 23, 0.85);
+                display: flex;
+                align-items: center;
+                justify-content: center;
+                z-index: 1000;
+                backdrop-filter: blur(4px);
+            }
+            .spinner {
+                width: 48px;
+                height: 48px;
+                border: 4px solid var(--border);
+                border-top-color: var(--accent);
+                border-radius: 50%;
+                animation: spin 0.8s linear infinite;
+            }
+            @keyframes spin {
+                to {
+                    transform: rotate(360deg);
+                }
+            }
+
+            .empty-msg {
+                text-align: center;
+                padding: 40px 20px;
+                color: var(--text-dim);
+                font-size: 0.9rem;
+            }
+
+            .footer {
+                text-align: center;
+                padding: 24px;
+                color: var(--text-dim);
+                font-size: 0.78rem;
+            }
+
+            @media (max-width: 768px) {
+                .container {
+                    padding: 16px;
+                }
+                .header h1 {
+                    font-size: 1.3rem;
+                }
+                .config-section {
+                    flex-direction: column;
+                    align-items: flex-start;
+                }
+                .threshold-input {
+                    width: 58px;
+                }
+            }
+        </style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">
+                <div class="header-left">
+                    <h1>NSE Index Alerts</h1>
+                    <div class="sub" id="lastUpdated">Loading data...</div>
+                </div>
+                <div class="header-right">
+                    <button class="btn" id="refreshBtn" onclick="loadData()">Refresh</button>
+                </div>
+            </div>
+
+            <!-- Schedule Config -->
+            <div class="config-section">
+                <h2>Schedule</h2>
+                <div class="field">
+                    <label for="scheduleTime">Alert Time (IST, weekdays)</label>
+                    <input type="time" id="scheduleTime" value="12:30" />
+                </div>
+                <button class="btn btn-green btn-sm" style="align-self: flex-end" onclick="saveConfig()">Save</button>
+            </div>
+
+            <!-- Selected Indices -->
+            <div class="table-section">
+                <div class="section-header">
+                    <h2>Watched Indices <span id="watchCount" style="color: var(--text-dim); font-weight: 400"></span></h2>
+                </div>
+                <div class="table-wrap">
+                    <table>
+                        <thead>
+                            <tr>
+                                <th>Index</th>
+                                <th>Current</th>
+                                <th>Daily %</th>
+                                <th>Weekly %</th>
+                                <th>52W Dragdown</th>
+                                <th>Daily Cutoff %</th>
+                                <th>Weekly Cutoff %</th>
+                                <th>Alert Hit</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="watchedBody">
+                            <tr>
+                                <td colspan="9" class="empty-msg">Loading...</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Add Index -->
+            <div class="add-section">
+                <h2>Add Index to Watchlist</h2>
+                <div class="add-row">
+                    <div class="search-wrap">
+                        <input type="text" class="search-input" id="indexSearch" placeholder="Search indices..." oninput="filterDropdown()" onfocus="openDropdown()" autocomplete="off" />
+                        <div class="dropdown" id="indexDropdown"></div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="footer">Alerts scheduled daily at 12:30 PM IST (weekdays) &bull; Data source: <a href="https://www.nseindia.com" target="_blank" style="color: var(--accent); text-decoration: none">NSE India</a></div>
+        </div>
+
+        <div class="loading-overlay" id="loadingOverlay">
+            <div class="spinner"></div>
+        </div>
+
+        <div class="toast" id="toast"></div>
+
+        <script>
+            let config = { indices: {}, scheduleTime: "12:30" };
+            let allIndices = [];
+            let liveData = [];
+            let saveTimer = null;
+
+            async function loadConfig() {
+                const res = await fetch("/api/config");
+                config = await res.json();
+                if (!config.indices) config.indices = {};
+                document.getElementById("scheduleTime").value = config.scheduleTime || "12:30";
+                document.querySelector(".footer").innerHTML =
+                    `Alerts scheduled daily at <strong>${config.scheduleTime || "12:30"} IST</strong> (weekdays) &bull; ` + 'Data source: <a href="https://www.nseindia.com" target="_blank" style="color:var(--accent);text-decoration:none;">NSE India</a>';
+            }
+
+            async function loadData() {
+                const btn = document.getElementById("refreshBtn");
+                btn.disabled = true;
+                showLoading(true);
+
+                try {
+                    const res = await fetch("/api/indices");
+                    if (!res.ok) throw new Error("Failed to fetch");
+                    const result = await res.json();
+                    liveData = result.data || [];
+                    allIndices = liveData.map(d => d.index).sort();
+
+                    document.getElementById("lastUpdated").textContent = "Last updated: " + new Date().toLocaleString("en-IN", { timeZone: "Asia/Kolkata" }) + " IST";
+
+                    renderWatched();
+                    renderDropdown();
+                } catch (err) {
+                    showToast("Failed to fetch NSE data. Try again.", "error");
+                }
+
+                showLoading(false);
+                btn.disabled = false;
+            }
+
+            function renderWatched() {
+                const tbody = document.getElementById("watchedBody");
+                const names = Object.keys(config.indices);
+
+                document.getElementById("watchCount").textContent = `(${names.length})`;
+
+                if (!names.length) {
+                    tbody.innerHTML = '<tr><td colspan="9" class="empty-msg">No indices selected. Add one below.</td></tr>';
+                    return;
+                }
+
+                tbody.innerHTML = names
+                    .map(name => {
+                        const thresholds = config.indices[name] || { daily: null, weekly: null };
+                        const d = liveData.find(x => x.index === name);
+                        if (!d) {
+                            return `<tr>
+        <td>${name}</td><td colspan="7" style="color:var(--text-dim)">No live data</td>
+        <td><button class="remove-btn" onclick="removeIndex('${esc(name)}')">Remove</button></td>
+      </tr>`;
+                        }
+
+                        const dailyPct = parseFloat(d.percentChange) || 0;
+                        const last = parseFloat(d.last) || 0;
+                        const weekAgoVal = parseFloat(d.oneWeekAgoVal) || 0;
+                        const weeklyPct = weekAgoVal ? ((last - weekAgoVal) / weekAgoVal) * 100 : 0;
+                        const yearHigh = parseFloat(d.yearHigh) || 0;
+                        const dragdown = yearHigh ? ((yearHigh - last) / yearHigh) * 100 : 0;
+
+                        const dailyCls = dailyPct >= 0 ? "positive" : "negative";
+                        const weeklyCls = weeklyPct >= 0 ? "positive" : "negative";
+                        const dragAttr = dragdown < 5 ? 'class="positive"' : 'class="negative"';
+                        const dailyTriggered = thresholds.daily != null && Math.abs(dailyPct) >= thresholds.daily;
+                        const weeklyTriggered = thresholds.weekly != null && Math.abs(weeklyPct) >= thresholds.weekly;
+                        const isAlert = dailyTriggered || weeklyTriggered;
+
+                        const tags = [];
+                        if (dailyTriggered) tags.push("daily");
+                        if (weeklyTriggered) tags.push("weekly");
+
+                        const dailyVal = thresholds.daily != null ? thresholds.daily : "";
+                        const weeklyVal = thresholds.weekly != null ? thresholds.weekly : "";
+                        const escapedName = esc(name);
+
+                        return `<tr class="${isAlert ? "alert-row" : ""}">
+      <td>${d.index}</td>
+      <td>${fmt(d.last)}</td>
+      <td class="${dailyCls}">${dailyPct >= 0 ? "+" : ""}${dailyPct.toFixed(2)}%</td>
+      <td class="${weeklyCls}">${weeklyPct >= 0 ? "+" : ""}${weeklyPct.toFixed(2)}%</td>
+      <td ${dragAttr}>-${dragdown.toFixed(2)}%</td>
+      <td><input class="threshold-input" type="number" step="0.1" min="0" placeholder="—" value="${dailyVal}" data-index="${escapedName}" data-type="daily" onchange="onThresholdChange(this)" onkeydown="if(event.key==='Enter')this.blur()"></td>
+      <td><input class="threshold-input" type="number" step="0.1" min="0" placeholder="—" value="${weeklyVal}" data-index="${escapedName}" data-type="weekly" onchange="onThresholdChange(this)" onkeydown="if(event.key==='Enter')this.blur()"></td>
+      <td>${isAlert ? tags.map(t => '<span class="alert-tag">' + t + "</span> ").join("") : '<span style="color:var(--text-dim)">—</span>'}</td>
+      <td><button class="remove-btn" onclick="removeIndex('${escapedName}')">Remove</button></td>
+    </tr>`;
+                    })
+                    .join("");
+            }
+
+            function onThresholdChange(el) {
+                const name = el.dataset.index;
+                const type = el.dataset.type;
+                const val = el.value.trim() === "" ? null : parseFloat(el.value);
+                if (val !== null && (isNaN(val) || val < 0)) return;
+
+                if (!config.indices[name]) config.indices[name] = { daily: null, weekly: null };
+                config.indices[name][type] = val;
+                saveConfig(true);
+            }
+
+            function renderDropdown() {
+                filterDropdown();
+            }
+
+            function filterDropdown() {
+                const query = document.getElementById("indexSearch").value.toLowerCase().trim();
+                const dd = document.getElementById("indexDropdown");
+
+                const filtered = allIndices.filter(name => !query || name.toLowerCase().includes(query));
+
+                dd.innerHTML = filtered
+                    .map(name => {
+                        const isSel = name in config.indices;
+                        return `<div class="dropdown-item ${isSel ? "selected" : ""}" onclick="toggleIndex('${esc(name)}')">${name}</div>`;
+                    })
+                    .join("");
+
+                if (!filtered.length) {
+                    dd.innerHTML = '<div class="dropdown-item" style="color:var(--text-dim);cursor:default">No matches</div>';
+                }
+            }
+
+            function openDropdown() {
+                document.getElementById("indexDropdown").classList.add("open");
+                filterDropdown();
+            }
+
+            document.addEventListener("click", e => {
+                const wrap = document.querySelector(".search-wrap");
+                if (!wrap.contains(e.target)) {
+                    document.getElementById("indexDropdown").classList.remove("open");
+                }
+            });
+
+            function toggleIndex(name) {
+                if (name in config.indices) {
+                    delete config.indices[name];
+                } else {
+                    config.indices[name] = { daily: null, weekly: null };
+                }
+                renderWatched();
+                filterDropdown();
+                saveConfig(true);
+            }
+
+            function removeIndex(name) {
+                delete config.indices[name];
+                renderWatched();
+                filterDropdown();
+                saveConfig(true);
+            }
+
+            function saveConfig(silent) {
+                config.scheduleTime = document.getElementById("scheduleTime").value || "12:30";
+
+                clearTimeout(saveTimer);
+                saveTimer = setTimeout(
+                    async () => {
+                        try {
+                            const res = await fetch("/api/config", {
+                                method: "POST",
+                                headers: { "Content-Type": "application/json" },
+                                body: JSON.stringify(config)
+                            });
+                            if (!res.ok) throw new Error("Save failed");
+                            if (!silent) showToast("Config saved!", "success");
+                        } catch {
+                            showToast("Failed to save config", "error");
+                        }
+                    },
+                    silent ? 5000 : 0
+                );
+            }
+
+            function fmt(val) {
+                if (val === undefined || val === null || val === "" || val === "-") return "—";
+                const num = parseFloat(val);
+                if (isNaN(num)) return val;
+                return num.toLocaleString("en-IN", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            }
+
+            function esc(str) {
+                return str.replace(/'/g, "\\'").replace(/"/g, "&quot;");
+            }
+
+            function showLoading(show) {
+                document.getElementById("loadingOverlay").style.display = show ? "flex" : "none";
+            }
+
+            let toastTimer;
+            function showToast(msg, type) {
+                const el = document.getElementById("toast");
+                el.textContent = msg;
+                el.className = "toast " + type + " show";
+                clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    el.classList.remove("show");
+                }, 2500);
+            }
+
+            (async function init() {
+                await loadConfig();
+                await loadData();
+            })();
+        </script>
+    </body>
+</html>
